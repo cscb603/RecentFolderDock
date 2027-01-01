@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>文件夹太深，别再一层层点 · 最近文件夹快跳</title>
+<meta name="description" content="选文件、开文件夹时目录太深，不用从「此电脑」一层层点。它记着你刚点过的文件夹，弹窗一开就贴在下面，点一下直接进。">
+<meta property="og:title" content="文件夹太深，别再一层层点 · 最近文件夹快跳">
+<meta property="og:description" content="它记着你刚点过的文件夹，打开、保存、上传的窗口一弹就贴在下面，点一下直接进。">
+<meta property="og:url" content="https://github.com/cscb603/RecentFolderDock">
+<meta property="og:image" content="covers/cover-square.jpg?v=20270101a">
+<style>
+:root{
+  --ink:#24303C; --ink2:#4C5D6F; --muted:#7D8C9C;
+  --blue:#4E7AA3; --blue-deep:#23425E; --blue-pale:#E8F0F7;
+  --sand:#E9E0D1; --sand-deep:#8A6E49;
+  --line:#DDE4EC;
+}
+*{box-sizing:border-box}
+html{font-size:18px;-webkit-text-size-adjust:100% !important;text-size-adjust:100% !important}
+body{margin:0;color:var(--ink);background:#F7F8FA;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  line-height:1.85;letter-spacing:.015em;
+  word-break:normal;overflow-wrap:break-word;line-break:strict;text-align:left}
+@supports(padding: max(0px)){
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+}
+.wrap{max-width:min(100%,700px);margin:0 auto;overflow:hidden}
+
+.sec{padding:82px 30px 86px}
+@media(max-width:600px){.sec{padding:62px 22px 66px}}
+.t-open{background:#FBF9F5}
+.t-mid{background:#EEF4FA}
+.t-low{background:#F6EEEA;padding:34px 30px 38px}
+@media(max-width:600px){.t-low{padding:28px 22px 32px}}
+.t-end{background:#243D54;color:#EAF1F8}
+.t-end p,.t-end li{color:#C4D5E4}
+.t-end .dim{color:#95B0C7}
+
+h1{font-size:2.35rem;line-height:1.34;letter-spacing:-.025em;font-weight:800;margin:0 0 26px;
+  line-break:strict;text-wrap:balance;overflow-wrap:break-word}
+h1 .hl{display:block}
+@media(max-width:600px){h1{font-size:1.62rem}}
+h2{font-size:1.65rem;line-height:1.48;letter-spacing:-.02em;font-weight:800;margin:0 0 26px;
+  line-break:strict;text-wrap:balance;overflow-wrap:break-word}
+@media(max-width:600px){h2{font-size:1.45rem}}
+p{font-size:1.03rem;margin:0 0 20px;text-wrap:pretty}
+.lead{font-size:1.14rem;color:var(--ink2);margin:0 0 26px}
+.date{font-size:.76rem;letter-spacing:.2em;color:var(--sand-deep);font-weight:700;margin-bottom:20px}
+.t-end .date{color:#A8C6E0}
+.dim{color:var(--muted);font-size:.84rem;line-height:1.65;overflow-wrap:anywhere}
+strong{font-weight:800}
+
+.nail{font-size:1.34rem;font-weight:800;line-height:1.55;letter-spacing:-.015em;margin:38px 0 22px;
+  line-break:strict;text-wrap:balance;overflow-wrap:break-word}
+.nb{white-space:nowrap}
+@media(max-width:600px){.nail{font-size:1.22rem}}
+.t-end .nail{color:#fff}
+.rule{height:1px;background:rgba(36,61,84,.14);margin:44px 0;border:0}
+.t-end .rule{background:rgba(255,255,255,.18)}
+
+figure{margin:38px 0 0}
+figure img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid rgba(36,61,84,.1)}
+figcaption{margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.6}
+.t-end figcaption{color:#95B0C7}
+.pill-fig figure{max-width:420px}
+.pill-fig figcaption{max-width:420px}
+
+.fact{display:flex;align-items:baseline;gap:16px;margin:30px 0;padding:22px 24px;
+  background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:14px}
+.fact .n{font-size:2.5rem;font-weight:800;color:var(--blue);line-height:1;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.fact .d{font-size:.94rem;color:var(--ink2);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="sec t-open">
+    <div class="date">选文件、开文件夹的时候</div>
+    <h1><span class="hl">文件夹太深，</span><span class="hl"><span class="nb">别再一层层点</span></span></h1>
+    <p class="lead">最近文件夹快跳。<span class="nb">记着你刚点过的文件夹</span>，<span class="nb">弹窗一开就贴在下面</span>。</p>
+    <figure>
+      <img src="img/list.png?v=20270101a" alt="文件对话框下方浮出最近文件夹列表，显示 Downloads、H:\、ins2、2026年度精选vip、v0.2.1 五条目录">
+      <figcaption>真界面。打开、保存、上传，都会自动贴出来。</figcaption>
+    </figure>
+  </section>
+
+  <section class="sec t-mid">
+    <h2>真费劲</h2>
+    <p>上传一张图、打开一个文件，<span class="nb">从「此电脑」</span>一层层点。下次再来，还得从最上面重新找。</p>
+    <p class="nail">那层藏着文件的目录，<br><span class="nb">不用再从头点一遍</span>。</p>
+  </section>
+
+  <section class="sec t-mid">
+    <h2>它给你什么</h2>
+    <p><strong>记住你刚点过的。</strong>刚用的排在最上面，少点好几下。</p>
+    <p><strong>不用自己翻。</strong>弹窗一开，它就贴出来。</p>
+    <p><strong>点一下就到。</strong>写不进地址栏，<span class="nb">就帮你复制好路径</span>。</p>
+    <div class="fact"><div class="n">645 <span style="font-size:1.05rem">KB</span></div>
+      <div class="d">一个 exe，拷到 U 盘也能用。常用的可以钉住，不想看的也能藏起来。</div></div>
+    <div class="pill-fig">
+      <figure>
+        <img src="img/pill.png?v=20270101a" alt="蓝色实心圆角胶囊，显示“最近文件夹 · 5 条”">
+        <figcaption>没人动它，就缩成一小条；点一下再展开。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec t-low">
+    <p class="dim">不要管理员权限，不联网，路径只留在本机，也不往别的软件里塞东西。</p>
+  </section>
+
+  <section class="sec t-end">
+    <p class="nail">对话框弹出来，<br><span class="nb">点一下名字，就进去了</span>。</p>
+    <p>v4.1 · Windows 10 / 11</p>
+    <p class="dim">— 星大 · 合肥 · 2027.01.01</p>
+  </section>
+
+</div>
+</body>
+</html>
