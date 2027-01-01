@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities">
+  <Identity Name="cscb603.RecentFolderDock"
+            Version="4.1.1.0"
+            Publisher="CN=RecentFolderDock"
+            ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>最近文件夹快跳</DisplayName>
+    <PublisherDisplayName>cscb603</PublisherDisplayName>
+    <Description>选文件、开文件夹时目录太深，别再一层层点；记住刚打开的文件夹，一键跳转。</Description>
+    <Logo>assets\icon150.png</Logo>
+  </Properties>
+  <Resources>
+    <Resource Language="zh-CN" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+  <Applications>
+    <Application Id="RecentFolderDock"
+                 Executable="recent-folder-dock.exe"
+                 uap10:RuntimeBehavior="packagedClassicApp"
+                 uap10:TrustLevel="mediumIL">
+      <uap:VisualElements DisplayName="最近文件夹快跳"
+                          Description="选文件、开文件夹时目录太深，别再一层层点"
+                          Square150x150Logo="assets\icon150.png"
+                          Square44x44Logo="assets\icon44.png"
+                          BackgroundColor="transparent" />
+    </Application>
+  </Applications>
+</Package>
