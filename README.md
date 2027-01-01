@@ -130,6 +130,16 @@ bash scripts/build_mac.sh
 | `macos/` | macOS 版完整源码、打包脚本、说明与设计文档 |
 | `release/最近文件夹快跳-v0.1.0-macOS.zip` | macOS 可直接安装的应用包 |
 | `assets/mac/` | macOS 应用图标（icns / 1024 PNG） |
+
+## macOS 图标规范（v3.0.1 起）
+
+本仓库 `assets/mac/recent-folder-dock-icon.icns` 由系统 `iconutil` 从 1024×1024 不透明正方形 PNG 生成完整 10 档，已用 `iconutil -c iconset` 反解验证 10/10 档齐全。
+
+- Apple 官方 App Icon 规范：1024×1024 正方形、不透明无 alpha、不预裁圆角（系统遮罩生成圆角）、sRGB/Display P3。
+- ICNS chunk `size` 必须 = payload 长度 + 8 字节头（Apple 官方定义）；16×16/32×32 用 `ic04`/`ic05` 未压缩 ARGB 绕开 `icp4`/`icp5` PNG 已知花屏。
+- 菜单栏图标是 `NSImage` 模板图（`isTemplate = true`），不用 `.icns` 或彩色 App 图标。
+
+
 | `docs/mac/` | macOS 界面截图、场景图与封面 |
 | `share_page/` | 分享页 |
 | `最近文件夹快跳_设计白皮书.md`、`macos/WHITEPAPER-macOS-v1.0.md` | 两平台设计白皮书 |
