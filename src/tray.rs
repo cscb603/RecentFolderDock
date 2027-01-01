@@ -5,10 +5,12 @@
 //!   `SetForegroundWindow` → `TrackPopupMenu` → `PostMessage(hwnd, WM_NULL, 0, 0)`
 //!   三步齐全。缺 `WM_NULL` 时，**第二次及以后**弹菜单会「出现后立即消失」；
 //!   缺 `SetForegroundWindow` 时，点菜单外部无法关闭。
-//! - Win7 SDK 官方案例 `NotificationIcon.cpp`：用固定 `NIF_GUID` + `guidItem`
-//!   标识图标（强杀/崩溃后不会叠加幽灵图标），`NIM_ADD` 后 `NIM_SETVERSION`
-//!   升到 `NOTIFYICON_VERSION_4`；V4 右键事件 `WM_CONTEXTMENU`（坐标在 `wParam`），
-//!   左键/键盘选中 `NIN_SELECT`，菜单用 `TPM_RETURNCMD` 取选中项。
+//! - 微软 `NOTIFYICONDATAW`：用 `hWnd + uID` 标识图标（不用 `NIF_GUID`）。
+//!   `NIF_GUID` 的 GUID 注册会与可执行文件的**完整绝对路径**绑定，同机换目录或
+//!   改名后 `NIM_ADD` 会静默失败且无错误码/无提示；`hWnd + uID` 无此限制。
+//!   `NIM_ADD` 后 `NIM_SETVERSION` 升到 `NOTIFYICON_VERSION_4`；V4 右键事件
+//!   `WM_CONTEXTMENU`（坐标在 `wParam`），左键/键盘选中 `NIN_SELECT`，
+//!   菜单用 `TPM_RETURNCMD` 取选中项。
 //! - 旧式（`uVersion=0`）的 `WM_RBUTTONUP/WM_RBUTTONDOWN/WM_LBUTTONUP`
 //!   始终作为兼容分支保留，老系统或特殊 Shell 同样可用。
 
@@ -16,8 +18,8 @@ use std::sync::atomic::{AtomicI32, AtomicIsize, Ordering};
 
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::UI::Shell::{
-    NIF_GUID, NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
-    NIM_SETVERSION, NIN_SELECT, NOTIFY_ICON_DATA_FLAGS, NOTIFYICON_VERSION_4, NOTIFYICONDATAW,
+    NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NIM_SETVERSION,
+    NIN_SELECT, NOTIFY_ICON_DATA_FLAGS, NOTIFYICON_VERSION_4, NOTIFYICONDATAW,
     NOTIFYICONIDENTIFIER, Shell_NotifyIconGetRect, Shell_NotifyIconW,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -39,18 +41,12 @@ pub const MENU_AUTOSTART: usize = 1;
 pub const MENU_EXIT: usize = 2;
 pub const MENU_AUTO_POPUP: usize = 3;
 
-/// 本程序专属固定 GUID：所有 Shell_NotifyIcon 调用必须带同一 GUID，
-/// 这样重启/强杀后不会在通知区叠加指向死窗口的幽灵图标。
-const TRAY_GUID: GUID = GUID::from_values(
-    0xa3e7c1b4,
-    0x5d82,
-    0x4f19,
-    [0x9c, 0x6e, 0x2b, 0x84, 0xd7, 0xf0, 0xa3, 0x15],
-);
+/// 图标 ID：与 `hWnd` 组合标识本程序图标，不用 `NIF_GUID`，避免路径绑定。
+const TRAY_UID: u32 = 1;
 
-/// 注册/修改图标的标志组合（GUID + 图标 + 回调消息 + 提示文本）。
+/// 注册/修改图标的标志组合（图标 + 回调消息 + 提示文本）。
 const TRAY_FLAGS: NOTIFY_ICON_DATA_FLAGS =
-    NOTIFY_ICON_DATA_FLAGS(NIF_ICON.0 | NIF_MESSAGE.0 | NIF_TIP.0 | NIF_GUID.0);
+    NOTIFY_ICON_DATA_FLAGS(NIF_ICON.0 | NIF_MESSAGE.0 | NIF_TIP.0);
 
 /// 解析托盘回调事件，返回 (事件码, V4 屏幕坐标)。
 /// - V4（`NOTIFYICON_VERSION_4`）：`LOWORD(lParam)` = 事件，`wParam` 打包有符号 16 位 x/y。
@@ -89,8 +85,8 @@ impl Tray {
         ));
         let add_ok = unsafe { Shell_NotifyIconW(NIM_ADD, &nid) }.as_bool();
         if !add_ok {
-            // GUID 已存在（Explorer 残留）时先删再添，避免静默失败。
-            let _ = unsafe { Shell_NotifyIconW(NIM_DELETE, &Self::guid_only(hwnd)) };
+            // 图标已存在（Explorer 残留）时先删再添，避免静默失败。
+            let _ = unsafe { Shell_NotifyIconW(NIM_DELETE, &Self::id_only(hwnd)) };
             let retry = unsafe { Shell_NotifyIconW(NIM_ADD, &nid) }.as_bool();
             crate::log(&format!(
                 "托盘 NIM_ADD 首次失败，NIM_DELETE 后重试 -> {retry}"
@@ -101,7 +97,7 @@ impl Tray {
             }
         }
 
-        let mut ver = Self::guid_only(hwnd);
+        let mut ver = Self::id_only(hwnd);
         ver.Anonymous.uVersion = NOTIFYICON_VERSION_4;
         // 失败则退回旧式鼠标回调（main.rs 已兼容），不影响可用性。
         let ver_ok = unsafe { Shell_NotifyIconW(NIM_SETVERSION, &ver) }.as_bool();
@@ -116,12 +112,11 @@ impl Tray {
         Some(Self { hwnd })
     }
 
-    fn guid_only(hwnd: HWND) -> NOTIFYICONDATAW {
+    fn id_only(hwnd: HWND) -> NOTIFYICONDATAW {
         NOTIFYICONDATAW {
             cbSize: std::mem::size_of::<NOTIFYICONDATAW>() as u32,
             hWnd: hwnd,
-            uFlags: NOTIFY_ICON_DATA_FLAGS(NIF_GUID.0),
-            guidItem: TRAY_GUID,
+            uID: TRAY_UID,
             ..Default::default()
         }
     }
@@ -130,10 +125,10 @@ impl Tray {
         let mut nid = NOTIFYICONDATAW {
             cbSize: std::mem::size_of::<NOTIFYICONDATAW>() as u32,
             hWnd: hwnd,
+            uID: TRAY_UID,
             uFlags: TRAY_FLAGS,
             uCallbackMessage: WM_APP_TRAY,
             hIcon: icon,
-            guidItem: TRAY_GUID,
             ..Default::default()
         };
         // 提示文本：最多 127 个 UTF-16 字符 + null。
@@ -148,15 +143,15 @@ impl Tray {
         let ident = NOTIFYICONIDENTIFIER {
             cbSize: std::mem::size_of::<NOTIFYICONIDENTIFIER>() as u32,
             hWnd: self.hwnd,
-            uID: 0,
-            guidItem: TRAY_GUID,
+            uID: TRAY_UID,
+            guidItem: GUID::default(),
         };
         unsafe { Shell_NotifyIconGetRect(&ident) }.is_ok()
     }
 
     /// 移除托盘图标（退出前调用）。
     pub fn remove(&self) {
-        let nid = Self::guid_only(self.hwnd);
+        let nid = Self::id_only(self.hwnd);
         unsafe {
             let _ = Shell_NotifyIconW(NIM_DELETE, &nid);
         }
@@ -164,8 +159,8 @@ impl Tray {
 
     /// 托盘气泡通知（热键注册失败等用户须知的异常）。
     pub fn notify(&self, title: &str, text: &str) {
-        let mut nid = Self::guid_only(self.hwnd);
-        nid.uFlags = NOTIFY_ICON_DATA_FLAGS(NIF_INFO.0 | NIF_GUID.0);
+        let mut nid = Self::id_only(self.hwnd);
+        nid.uFlags = NOTIFY_ICON_DATA_FLAGS(NIF_INFO.0);
         let info: Vec<u16> = text.encode_utf16().collect();
         let n_info = info.len().min(nid.szInfo.len() - 1);
         nid.szInfo[..n_info].copy_from_slice(&info[..n_info]);
@@ -287,8 +282,8 @@ pub fn refresh_rect_cache() {
     let ident = NOTIFYICONIDENTIFIER {
         cbSize: std::mem::size_of::<NOTIFYICONIDENTIFIER>() as u32,
         hWnd: HWND(HOOK_TARGET.load(Ordering::Relaxed) as *mut _),
-        uID: 0,
-        guidItem: TRAY_GUID,
+        uID: TRAY_UID,
+        guidItem: GUID::default(),
     };
     if let Ok(rect) = unsafe { Shell_NotifyIconGetRect(&ident) } {
         let changed = ICON_RECT[0].load(Ordering::Relaxed) != rect.left
