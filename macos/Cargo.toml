@@ -1,0 +1,33 @@
+[package]
+name = "recentfolderdock"
+version = "0.1.0"
+edition = "2021"
+description = "最近文件夹快跳 (RecentFolderDock) - macOS 文件对话框最近文件夹浮窗"
+
+[lib]
+name = "rfd"
+path = "src/lib.rs"
+
+[[bin]]
+name = "recentfolderdock"
+path = "src/main.rs"
+
+[dependencies]
+objc2 = "0.6.5"
+objc2-foundation = { version = "0.3.2", features = ["NSArray", "NSAttributedString", "NSData", "NSDictionary", "NSKeyedArchiver", "NSKeyValueCoding", "NSNotification", "NSObjCRuntime", "NSObject", "NSRange", "NSString", "NSURL", "NSValue", "NSError", "NSProcessInfo", "NSFileManager", "NSBundle", "NSDate", "NSTimer", "NSThread", "NSRunLoop"] }
+objc2-app-kit = { version = "0.3.2", features = ["NSApplication", "NSWindow", "NSPanel", "NSView", "NSVisualEffectView", "NSColor", "NSFont", "NSAttributedString", "NSImage", "NSWorkspace", "NSScreen", "NSEvent", "NSPasteboard", "NSTrackingArea", "NSMenu", "NSMenuItem", "NSStatusBar", "NSStatusItem", "NSGraphics", "NSBezierPath", "NSAppearance", "NSResponder", "NSRunningApplication", "NSSound", "NSBitmapImageRep", "NSImageRep", "NSCursor", "NSParagraphStyle", "NSStringDrawing", "NSControl", "NSCell", "NSFontDescriptor", "NSStatusBarButton", "NSButton", "NSTextField"] }
+objc2-quartz-core = { version = "0.3.2", features = ["CALayer"] }
+objc2-core-foundation = { version = "0.3.2", features = ["CFArray", "CFString", "CFURL", "CFPreferences", "CFBase", "CFDictionary", "CFNumber"] }
+objc2-core-graphics = { version = "0.3.2", features = ["CGEvent", "CGWindow", "CGWindowLevel", "CGDirectDisplay", "CGGeometry", "CGEventSource"] }
+global-hotkey = "0.11.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+fs2 = "0.4.3"
+libc = "0.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
